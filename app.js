@@ -1,7 +1,7 @@
 'use strict';
 const one = (selector) => document.querySelector(selector);
 const all = (selector) => Array.from(document.querySelectorAll(selector));
-const views = {stage: 0, market: 0, panel: 0};
+const views = {stage: 0, market: 0, desk: 0};
 let lang = 'en';
 const languageKey = 'huiying-triscale-language';
 try {
@@ -73,9 +73,7 @@ function updateView(group) {
     const s=markets[i];copy('symbol',i===2?['US Nasdaq 100','美国纳斯达克 100']:[s.symbol,s.symbol]);copy('enabled',s.on?['Enabled by default','默认启用']:['Optional · off by default','可选 · 默认关闭']);
     copy('volume',[s.volume+' lots',s.volume+' 手']);copy('spread',[s.spread+' points',s.spread+' 点']);copy('slippage',[s.slip+' points',s.slip+' 点']);copy('market-note',s.note);
   }else{
-    one('#panel-view').classList.toggle('compact',i===1);
-    const alt=pick(i?['Collapsed Triscale MT4 panel with the brand name and restore button','收起后的 MT4 面板，显示汇鹰.量化 · 三衡和加号']:['Expanded Chinese MT4 panel showing account and strategy data in a test environment','展开的 MT4 中文面板，展示测试环境中的账户与策略数据']);
-    for(const selector of ['#panel-shot','#large']){const pic=one(selector);pic.src='./assets/'+(i?'compact':'terminal')+'.png?v=triscale';pic.alt=alt;}
+    all('[data-sheet]').forEach(sheet => { sheet.hidden = Number(sheet.dataset.sheet) !== i; });
   }
 }
 function applyLanguage(){
@@ -86,6 +84,7 @@ function applyLanguage(){
   all('[data-label-en]').forEach(n=>n.setAttribute('aria-label',n.getAttribute('data-label-'+lang)));
   for(const k of ['en','zh'])one('#'+k).setAttribute('aria-pressed',String(lang===k));
   Object.keys(views).forEach(updateView);
+  updateFold();
 }
 for(const k of ['en','zh'])one('#'+k).addEventListener('click',()=>{lang=k;try{localStorage.setItem(languageKey,k);}catch{}applyLanguage();});
 all('button[data-group]').forEach(button=>{
@@ -104,6 +103,29 @@ all('#mainnav a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
 document.addEventListener('click',e=>{if(!mast.contains(e.target))setMenu(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mast.classList.contains('open')){setMenu(false);menu.focus();}});
 matchMedia('(min-width:701px)').addEventListener('change',e=>{if(e.matches)setMenu(false);});
+// One mark for each pending ticket visible in the original tester capture.
+const dots = document.createDocumentFragment();
+for (let ticket = 0; ticket < 81; ticket++) dots.append(document.createElement('i'));
+one('#order-matrix').append(dots);
+
+const fold = one('#fold');
+function updateFold() {
+  const expanded = fold.getAttribute('aria-expanded') === 'true';
+  one('#folio-body').hidden = !expanded;
+  one('#folio').classList.toggle('folded', !expanded);
+  fold.setAttribute('aria-label', pick(expanded
+    ? ['Minimise preview', '收起交易台预览']
+    : ['Restore preview', '展开交易台预览']));
+  const image = one('#large');
+  image.src = expanded ? './assets/terminal.png?v=triscale' : './assets/compact.png?v=triscale';
+  image.alt = pick(expanded
+    ? ['Original MT4 tester capture with 81 pending orders and zero open positions', 'MT4 测试原图，81 张挂单，0 笔持仓']
+    : ['Original compact MT4 panel with the brand name and restore button', 'MT4 收起状态原图，显示品牌和还原按钮']);
+}
+fold.addEventListener('click', () => {
+  fold.setAttribute('aria-expanded', String(fold.getAttribute('aria-expanded') !== 'true'));
+  updateFold();
+});
 const dialog=one('#dialog');
 one('#zoom').addEventListener('click',()=>{dialog.showModal();one('#dismiss').focus();});
 one('#dismiss').addEventListener('click',()=>dialog.close());
