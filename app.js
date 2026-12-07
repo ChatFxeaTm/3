@@ -11,8 +11,8 @@ try {
 const pick = (pair) => pair[lang === 'en' ? 0 : 1];
 const copy = (id, pair) => { document.getElementById(id).textContent = pick(pair); };
 const stages = [
-  {tag:['M15 / M30 / H1','M15 / M30 / H1'], title:['Find a fresh swing.','寻找新鲜拐点。'], text:['Each timeframe checks local highs and lows against adjacent candles. A candidate stays eligible while newer candles have yet to touch its level.','每个周期都将局部高低点与相邻 K 线比较。后续 K 线尚未重新触及该价位时，这个候选拐点才有资格进入挂单流程。'], note:['A timeframe can qualify independently of the other two.','每个周期独立判断，无需三个周期同时确认。'], key:['Swing high','局部高点']},
-  {tag:['ENTRY LOGIC','入场逻辑'], title:['Stage the breakout.','等待突破成交。'], text:['A fresh high can produce a buy stop; a fresh low can produce a sell stop. Before submitting, the EA checks the spread, the broker’s distance rules and whether the same pivot already has an active order.','新鲜高点可触发突破买入挂单，新鲜低点可触发突破卖出挂单。发单前会检查点差、券商最小距离，以及同一拐点是否已有活动订单。'], note:['A submitted pending order still needs a market trigger to fill.','挂单提交成功后，仍须等行情触发才会成交。'], key:['Buy-stop level','突破买单价位']},
+  {tag:['BREAKOUT LEVEL','突破价位'], title:['Find an untested high or low.','找到尚未被再次触及的高低点。'], text:['On each selected timeframe, the EA compares a candle with its neighbours to find a local high or low. The level stays eligible until a later candle touches it.','三衡在所选周期比较相邻 K 线，找出局部高点或低点。后续 K 线再次触及该价位后，该价位就失去新挂单资格。'], note:['In the default three-timeframe scan, each timeframe qualifies independently.','全扫描模式下，三个周期各自判断，任一周期可独立触发。'], key:['Swing high','局部高点']},
+  {tag:['ENTRY LOGIC','入场逻辑'], title:['Stage the breakout.','等待突破成交。'], text:['An eligible high can produce a buy stop and an eligible low can produce a sell stop. Before submitting, the EA checks the spread, the broker’s distance rules and whether the same pivot already has an active order.','符合条件的前高可挂突破买单，前低可挂突破卖单。发单前会检查点差、券商最小距离，以及同一拐点是否已有活动订单。'], note:['A submitted pending order still needs a market trigger to fill.','挂单提交成功后，仍须等行情触发才会成交。'], key:['Buy-stop level','突破买单价位']},
   {tag:['POSITION MANAGEMENT','持仓管理'], title:['Follow the favourable move.','沿有利方向追踪。'], text:['After activation, the EA tracks the best price reached by each position. It requests improved server stops in steps and can use a local exit near its virtual protection level while the terminal is connected.','满足启动条件后，EA 逐笔记录持仓经历的最有利价格，分步申请上移或下移服务器止损。终端在线时，还可在接近虚拟保护价时发起本地平仓。'], note:['The example follows a long position. Sell positions use the opposite price direction.','图示采用买入方向；卖出持仓按相反方向计算。'], key:['Trailing threshold','追踪保护线']}
 ];
 const markets = [
@@ -79,7 +79,7 @@ function updateView(group) {
 function applyLanguage(){
   document.documentElement.lang=lang==='en'?'en':'zh-CN';
   document.title=pick(['Triscale — Huiying Quant','三衡 — 汇鹰.量化']);
-  one('meta[name="description"]').content=pick(['Explore the three-timeframe pivot strategy, native MT4 dashboard, market specifications and trading risks of Triscale.','了解汇鹰.量化 · 三衡 的三周期拐点策略、MT4 原生面板、品种设置与交易风险。']);
+  one('meta[name="description"]').content=pick(['Explore Triscale’s high and low breakout entries, timeframe settings, MT4 dashboard and trading risks.','了解汇鹰.量化 · 三衡的高低点突破策略、挂单扫描周期、MT4 面板与交易风险。']);
   all('[data-en]').forEach(n=>n.textContent=n.dataset[lang]);
   all('[data-label-en]').forEach(n=>n.setAttribute('aria-label',n.getAttribute('data-label-'+lang)));
   for(const k of ['en','zh'])one('#'+k).setAttribute('aria-pressed',String(lang===k));
