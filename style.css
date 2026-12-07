@@ -14,3 +14,5 @@
 
 .hero-risk{margin-top:16px;font-size:11px;color:#b9c2b5}.hero-risk a{color:#e2cc9f;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){.hero h1{font-size:clamp(46px,12.2vw,78px);white-space:nowrap;margin:23px 0 17px}.hero h1 em{font-size:.83em;margin-left:0}.hero-actions{gap:15px;flex-wrap:wrap}.hero-actions a{font-size:13px;white-space:nowrap;flex:none}.hero-actions .primary{gap:11px;padding:11px 13px}.hero-risk{font-size:10px;margin-top:13px}.hero-art{display:flex;align-items:center;justify-content:center;height:clamp(210px,59vw,300px);margin:13px 0 1px}.hero-art .instrument{max-height:94%;width:min(86%,365px);height:auto;object-fit:contain;flex:none}}
+
+.product-name{line-height:1.04}.product-name:lang(zh-CN){letter-spacing:.025em}.panel-stage.compact img{width:188px}

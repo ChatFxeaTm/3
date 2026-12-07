@@ -3,7 +3,11 @@ const one = (selector) => document.querySelector(selector);
 const all = (selector) => Array.from(document.querySelectorAll(selector));
 const views = {stage: 0, market: 0, panel: 0};
 let lang = 'en';
-try { if (localStorage.getItem('huiying-3x-v7-language') === 'zh') lang = 'zh'; } catch {}
+const languageKey = 'huiying-triscale-language';
+try {
+  const preference = localStorage.getItem(languageKey) ?? localStorage.getItem('huiying-3x-v7-language');
+  if (preference === 'zh') lang = 'zh';
+} catch {}
 const pick = (pair) => pair[lang === 'en' ? 0 : 1];
 const copy = (id, pair) => { document.getElementById(id).textContent = pick(pair); };
 const stages = [
@@ -70,20 +74,20 @@ function updateView(group) {
     copy('volume',[s.volume+' lots',s.volume+' 手']);copy('spread',[s.spread+' points',s.spread+' 点']);copy('slippage',[s.slip+' points',s.slip+' 点']);copy('market-note',s.note);
   }else{
     one('#panel-view').classList.toggle('compact',i===1);
-    const alt=pick(i?['Collapsed MT4 panel with Huiying Quant and the restore button','收起后的 MT4 面板，显示汇鹰.量化和加号']:['Expanded Chinese MT4 panel showing account and strategy data in a test environment','展开的 MT4 中文面板，展示测试环境中的账户与策略数据']);
-    for(const selector of ['#panel-shot','#large']){const pic=one(selector);pic.src='./assets/'+(i?'compact':'terminal')+'.png';pic.alt=alt;}
+    const alt=pick(i?['Collapsed Triscale MT4 panel with the brand name and restore button','收起后的 MT4 面板，显示汇鹰.量化 · 三衡和加号']:['Expanded Chinese MT4 panel showing account and strategy data in a test environment','展开的 MT4 中文面板，展示测试环境中的账户与策略数据']);
+    for(const selector of ['#panel-shot','#large']){const pic=one(selector);pic.src='./assets/'+(i?'compact':'terminal')+'.png?v=triscale';pic.alt=alt;}
   }
 }
 function applyLanguage(){
   document.documentElement.lang=lang==='en'?'en':'zh-CN';
-  document.title=pick(['3X Combo AI v7 — Huiying Quant','3X Combo AI v7 — 汇鹰.量化']);
-  one('meta[name="description"]').content=pick(['Explore the three-timeframe pivot strategy, native MT4 dashboard, market specifications and trading risks of 3X Combo AI v7.','了解汇鹰.量化 3X Combo AI v7 的三周期拐点策略、MT4 原生面板、品种设置与交易风险。']);
+  document.title=pick(['Triscale — Huiying Quant','三衡 — 汇鹰.量化']);
+  one('meta[name="description"]').content=pick(['Explore the three-timeframe pivot strategy, native MT4 dashboard, market specifications and trading risks of Triscale.','了解汇鹰.量化 · 三衡 的三周期拐点策略、MT4 原生面板、品种设置与交易风险。']);
   all('[data-en]').forEach(n=>n.textContent=n.dataset[lang]);
   all('[data-label-en]').forEach(n=>n.setAttribute('aria-label',n.getAttribute('data-label-'+lang)));
   for(const k of ['en','zh'])one('#'+k).setAttribute('aria-pressed',String(lang===k));
   Object.keys(views).forEach(updateView);
 }
-for(const k of ['en','zh'])one('#'+k).addEventListener('click',()=>{lang=k;try{localStorage.setItem('huiying-3x-v7-language',k);}catch{}applyLanguage();});
+for(const k of ['en','zh'])one('#'+k).addEventListener('click',()=>{lang=k;try{localStorage.setItem(languageKey,k);}catch{}applyLanguage();});
 all('button[data-group]').forEach(button=>{
   const group=button.dataset.group;
   button.addEventListener('click',()=>{views[group]=Number(button.dataset.index);updateView(group);});
